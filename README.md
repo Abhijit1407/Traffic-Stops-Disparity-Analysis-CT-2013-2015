@@ -1,150 +1,104 @@
-# 🚔 Traffic Stops Analysis — Connecticut State Patrol (2013–2015)
+# Traffic Stops Analysis: Connecticut State Patrol (2013 to 2015)
 
-This project explores the Connecticut State Patrol dataset to uncover patterns and potential disparities in traffic stop outcomes across different demographic groups. The goal is to use data-driven storytelling, statistical rigor, and compelling visualizations to highlight systemic issues in law enforcement practices and offer a foundation for equitable policy interventions.
+Are drivers of some races searched more often after a traffic stop? This project analyzes Connecticut traffic stop records with R and Tableau to measure differences in searches and search results.
 
-🔍 Designed for data analysts, researchers, and policy advocates interested in racial equity, law enforcement accountability, and social impact analytics.
+## Project Overview
 
----
+- **Objective:** measure whether the chance of being searched, and of a search finding contraband, differs by driver race.
+- **Scope:** data cleaning, search and contraband rates, logistic regression, county breakdown and visualizations.
+- **Tools:** R (dplyr, ggplot2), Tableau Public, Docker.
 
-## 📌 Project Overview
+## Dataset
 
-- **Objective**: Analyze traffic stop data to assess how factors like race, gender, and age influence enforcement outcomes (e.g., citation, arrest, search).
-- **Scope**: The project spans raw data exploration, data cleaning, statistical hypothesis testing, regression modeling, and interactive visual storytelling using R and Tableau.
-- **Impact**: Identifies systemic disparities, reveals enforcement patterns, and provides evidence-backed recommendations for improving fairness in traffic policing.
+- **Source:** [Stanford Open Policing Project](https://openpolicing.stanford.edu/data/), Connecticut statewide file
+- **File:** `data/yg821jf8611_ct_statewide_2020_04_01.rds`
+- **Period:** October 2013 to October 2015
+- **Records:** 1,175,339 stops, of which 1,143,387 are analyzed
+- **Key fields:** date, county, driver age, sex and race, reason for stop, search conducted, contraband found
 
----
+## Data Cleaning
 
-## 📁 Dataset Summary
+- Kept White, Black and Hispanic drivers, the three largest groups.
+- Removed stops missing search status, age, sex or county, and drivers recorded as under 16.
+- Treated a missing reason for stop as its own category.
 
-- **Source**: [Connecticut Open Data Portal](https://openpolicing.stanford.edu/data/)
-- **File**: `ct_statewide_2020_04_01.csv`
-- **Period Covered**: 2013–2015
-- **Observations**: ~1.1 million traffic stop records
-- **Key Fields**: Date, Subject Race, Subject Sex, County, Outcome, Search Conducted, Contraband Found, Reason for Stop
+## Findings
 
----
+| Driver | Stops | Share searched | Searches finding contraband |
+| --- | --- | --- | --- |
+| White | 840,540 | 2.8% | 28.3% |
+| Black | 161,662 | 7.3% | 19.9% |
+| Hispanic | 141,185 | 6.9% | 19.0% |
 
-## 🧹 Data Cleaning & Preparation (R)
+Black and Hispanic drivers were searched more than twice as often as White drivers, yet those searches found contraband less often.
 
-- Selected relevant columns (e.g., `subject_race`, `subject_sex`, `search_conducted`, `outcome`)
-- Converted columns to appropriate formats (`Date`, `Factor`, `Logical`)
-- Removed redundant or irrelevant attributes
-- Addressed NA values and inconsistencies where needed
-- Conducted exploratory data analysis (EDA) on age, race, and stop outcomes
+![Search rate](outputs/search_rate.png)
+![Hit rate](outputs/hit_rate.png)
 
----
+## Statistical Modeling
 
-## 📊 Visualizations (R)
+Logistic regression, odds of being searched compared with White drivers:
 
-Visuals were generated using **base R** and **ggplot2** to examine key patterns:
+| Controls | Black | Hispanic |
+| --- | --- | --- |
+| None | 2.76 | 2.62 |
+| Age and sex | 2.53 | 2.26 |
+| Age, sex, county, year and stop reason | 2.22 | 1.94 |
 
-1. **Scatter Plot: Age vs. Outcome**  
-   → Revealed a high concentration of stops among individuals aged 25–50.  
-   → Citation and warning outcomes dominate over arrests and summons.
+The gap narrows with controls but stays at about double. Black drivers were searched more often than White drivers in all eight counties (2.0 to 3.2 times).
 
-2. **Jitter Plot: Search Conducted by Race**  
-   → Showed that Black and Hispanic individuals were disproportionately searched.  
-   → Sparked hypotheses about racial profiling.
+![Search rate by county](outputs/search_rate_by_county.png)
 
-3. **Correlation Heatmap**  
-   → Demonstrated strong positive correlation between stops and arrests (0.9).  
-   → Negative relationship between citations and arrests.
+## Tableau Visualizations
 
----
+Five worksheets built as coursework explore stops by race, searches and contraband, search timing, outcomes by race and gender, and county distribution: [view the workbook](./visuals/tableau_visualizations.twb). The workbook expects a CSV export of the data, which is not included in this repository.
 
-## 📐 Statistical Testing
+## Limitations
 
-### 🔹 One-Sample t-test  
-- Tested if the average age of individuals stopped = 35  
-- **Result**: p-value ≪ 0.05  
-- **Conclusion**: Mean age (≈ 38) is statistically higher than 35
+A disparity is not proof of bias. The data does not record driver behavior or what an officer saw, and it has no measure of who was on the road. Searches required by procedure, such as after an arrest, are not separated from discretionary ones.
 
-### 🔹 Chi-Squared Test  
-- Assessed independence between **race** and **search conducted**  
-- **Result**: p-value ≪ 0.05  
-- **Conclusion**: Race significantly impacts the likelihood of being searched
+## Run It
 
----
+With Docker running, from the repository root:
 
-## 📉 Regression Analysis
+```bash
+docker run --rm -v "$PWD:/work" -w /work ubuntu:24.04 bash -c \
+  "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq r-base-core r-cran-dplyr r-cran-ggplot2 >/dev/null && Rscript scripts/disparity_analysis.R"
+```
 
-**Model**: `arrests ~ stops + citations + warnings`
-
-- **Adjusted R²**: 0.598 — Strong model fit
-- **Key Coefficients**:
-  - 🟢 Stops ↑ → Arrests ↑ (p < 0.001)
-  - 🔴 Citations ↑ → Arrests ↓ (p < 0.001)
-  - 🟠 Warnings ↑ → Arrests ↓ (p < 0.001)
-
-**Interpretation**: Citation and warning-heavy counties may pursue alternative enforcement strategies compared to those with higher arrest rates.
-
----
-
-## 📍 Tableau Visualizations
-
-📊 A set of **interactive visualizations** were created in Tableau to uncover and present high-impact insights from the same raw dataset.
-
-### 📌 Key Interactive Visuals:
-
-1. **Racial Distribution of Stops**  
-   ➤ _"Over 70% of Stops Involved White Individuals"_  
-   - Clear racial exposure distribution
-   - Reveals disproportionality in traffic encounters
-
-2. **Search vs. Contraband Found (%)**  
-   ➤ _"Racial Disparities in Police Searches and Contraband Recovery"_  
-   - Minority groups searched more frequently but yielded fewer contraband findings  
-   - Highlights enforcement inefficiency and possible profiling
-
-3. **Hourly Search Trends by Race**  
-   ➤ _"Who Gets Searched and When?"_  
-   - Black and Hispanic individuals have peak search times during early hours  
-   - Suggests behavioral patterns or patrol biases
-
-4. **Treemap: Outcomes by Race and Gender**  
-   ➤ _"What Outcomes Follow Stops?"_  
-   - White males dominate citation counts  
-   - Reveals disparities in enforcement actions across race-gender pairs
-
-5. **Choropleth Map: County-Level Distribution**  
-   ➤ _"County-Level Racial Distribution of Traffic Stops in Connecticut (2013–2015)"_  
-   - Visualizes the concentration of stops by geography  
-   - Darker counties = higher traffic stop volumes for selected demographic groups
-  
-🔗 **Traffic enforcement insights through race, gender, and geography**  
-📁 [View Tableau Visualizations](./visuals/tableau_visualizations.twb)
-
-> All visualizations are based on raw data. Visuals were built in Tableau Public and can be filtered by county, year, gender, and race for dynamic exploration of trends.
-
----
-
----
-
-## 📁 Project Structure
+## Project Structure
 
 ```
-traffic-stops-analysis/
+Traffic-Stops-Disparity-Analysis-CT-2013-2015/
 │
-├── README.md
-│   # This file
+├── README.md                                    # Project documentation
+├── .gitignore
 │
 ├── data/
-│   └── ct_statewide_2020_04_01.csv
-│       # Raw traffic stop dataset from the Connecticut State Patrol
+│   └── yg821jf8611_ct_statewide_2020_04_01.rds  # Raw traffic stop records
 │
 ├── scripts/
-│   └── traffic_stops_analysis.R
-│       # R script for data cleaning, hypothesis testing, regression, and visualizations
+│   └── disparity_analysis.R                     # Rates, logistic regression, county breakdown, charts
 │
-├── visuals/
+├── outputs/
+│   ├── rates_by_race.csv                        # Search and contraband rates
+│   ├── search_odds_ratios.csv                   # Logistic regression results
+│   ├── search_rate_by_county.csv                # County-level search rates
+│   ├── search_rate.png
+│   ├── hit_rate.png
+│   └── search_rate_by_county.png
+│
+├── visuals/                                     # Original coursework
 │   ├── scatter_age_vs_outcome.png
 │   ├── jitter_search_by_race.png
 │   ├── correlation_heatmap.png
 │   ├── regression_summary.png
-│   └── tableau_visualizations.twb
-│       # Tableau file with 5 interactive visualizations
+│   └── tableau_visualizations.twb               # Five Tableau worksheets
 │
-├── report/
-│   └── Traffic_Stops_Analysis_Report.pdf
-│       # Final project report detailing methods, results, and policy implications
+└── report/
+    └── Traffic_Stops_Analysis_Report.pdf        # Original coursework report
 ```
+
+## Project History
+
+This began as coursework. In December 2026 I replaced the analysis: the earlier script's chi-squared test used hand-entered counts that did not match this data, and it contained no logistic regression. The report and the charts in `visuals/` are kept as original coursework, and their conclusions should not be read as current results.

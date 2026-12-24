@@ -1,0 +1,25 @@
+"county_name","race","stops","search_rate"
+"Fairfield County","White",168721,0.0334931632695397
+"Fairfield County","Black",31162,0.105673576792247
+"Fairfield County","Hispanic",35529,0.0861268259731487
+"Hartford County","White",183555,0.0348887254501376
+"Hartford County","Black",54160,0.0760339734121123
+"Hartford County","Hispanic",43013,0.0778369330202497
+"Litchfield County","White",62746,0.0218978102189781
+"Litchfield County","Black",3338,0.0479328939484721
+"Litchfield County","Hispanic",4782,0.0393140945211209
+"Middlesex County","White",60862,0.0195524300877395
+"Middlesex County","Black",7158,0.0384185526683431
+"Middlesex County","Hispanic",5462,0.0259978030025632
+"New Haven County","White",170205,0.0294585940483535
+"New Haven County","Black",44560,0.0660906642728905
+"New Haven County","Hispanic",32957,0.0659950845040507
+"New London County","White",84596,0.0198709158825476
+"New London County","Black",12769,0.0469104863340904
+"New London County","Hispanic",9788,0.046689824274622
+"Tolland County","White",65072,0.0186408900909762
+"Tolland County","Black",6181,0.043358679825271
+"Tolland County","Hispanic",5034,0.0464839094159714
+"Windham County","White",44783,0.0152736529486636
+"Windham County","Black",2334,0.0475578406169666
+"Windham County","Hispanic",4620,0.0404761904761905
