@@ -49,9 +49,9 @@ The gap narrows with controls but stays at about double. Black drivers were sear
 
 ![Search rate by county](outputs/search_rate_by_county.png)
 
-## Tableau Visualizations
+## Interactive Dashboard
 
-Five worksheets built as coursework explore stops by race, searches and contraband, search timing, outcomes by race and gender, and county distribution: [view the workbook](./visuals/tableau_visualizations.twb). The workbook expects a CSV export of the data, which is not included in this repository.
+**[View the dashboard on Tableau Public](https://public.tableau.com/app/profile/abhijit.more7436/viz/ConnecticutTrafficStopSearchDisparities/Final)**: search and contraband rates by race, county and hour, with filters for year, county and sex. The five worksheets in `visuals/tableau_visualizations.twb` are the original coursework.
 
 ## Limitations
 
@@ -78,9 +78,11 @@ Traffic-Stops-Disparity-Analysis-CT-2013-2015/
 │   └── yg821jf8611_ct_statewide_2020_04_01.rds  # Raw traffic stop records
 │
 ├── scripts/
+│   ├── export_tableau.R                         # Counts for the dashboard
 │   └── disparity_analysis.R                     # Rates, logistic regression, county breakdown, charts
 │
 ├── outputs/
+│   ├── tableau_stops.csv                        # Dashboard data
 │   ├── rates_by_race.csv                        # Search and contraband rates
 │   ├── search_odds_ratios.csv                   # Logistic regression results
 │   ├── search_rate_by_county.csv                # County-level search rates
